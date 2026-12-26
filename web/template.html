@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+  <title>TakeoutPair</title>
+  <meta name="description" content="Check media and JSON sidecars across Google Photos Takeout ZIPs and folders locally, with no extraction or upload.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='3' width='20' height='23' rx='5' fill='%23c85437'/%3E%3Crect x='10' y='8' width='20' height='22' rx='5' stroke='white' stroke-width='2' fill='%23253439'/%3E%3Ccircle cx='20' cy='19' r='5' fill='white'/%3E%3C/svg%3E">
+  <style>/*STYLE*/</style>
+</head>
+<body>
+  <div id="frame">
+    <aside>
+      <div class="brand">
+        <svg width="38" height="37" viewBox="0 0 38 37" aria-hidden="true">
+          <rect y="4" width="24" height="27" rx="5" transform="rotate(-12 10 19)" fill="#c95438"/>
+          <rect x="11" y="9" width="25" height="26" rx="6" fill="#263d42" stroke="#f4f1eb" stroke-width="2"/>
+          <circle cx="23.5" cy="22" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="30" cy="15" r="1.2" fill="#fff"/>
+        </svg>TakeoutPair
+        <button id="lang" class="light"></button>
+      </div>
+      <section id="importer">
+        <svg class="art" viewBox="0 0 300 154" aria-hidden="true">
+          <defs>
+            <filter id="shade" x="-25%" y="-25%" width="150%" height="160%">
+              <feDropShadow dx="1" dy="3" stdDeviation="3.5" flood-color="#4a3422" flood-opacity=".2"/>
+            </filter>
+            <linearGradient id="sky" x2=".15" y2="1">
+              <stop stop-color="#f9bb85"/><stop offset="1" stop-color="#fde8bd"/>
+            </linearGradient>
+            <linearGradient id="lake" x2="0" y2="1">
+              <stop stop-color="#f2ca93"/><stop offset=".65" stop-color="#91b2ab"/><stop offset="1" stop-color="#719f9d"/>
+            </linearGradient>
+            <path id="tree" d="M0 0l-4 9h2l-4 7h3l-5 8h7v3h2v-3h7l-5-8h3l-4-7h2Z"/>
+          </defs>
+          <g transform="translate(44 34) rotate(-13 58 50)" filter="url(#shade)">
+            <rect width="125" height="102" rx="5" fill="#fffdf7"/>
+            <path fill="#779b98" d="M7 7h111v77H7z"/>
+            <path fill="#e5ebdb" d="M7 32q11-13 21-5 6-8 16 0 10-2 14 5Zm32-13h33q-11-8-16-4-9-6-17 4"/>
+            <path fill="#dde4bf" d="M7 61 34 38l28 21 23-23 33 19v29H7"/>
+            <path fill="#3a6462" d="m7 56 30 11 27-12 54-8v37H7"/>
+          </g>
+          <g transform="translate(181 22) rotate(14 36 50)" filter="url(#shade)">
+            <rect fill="#fffcf6" width="70" height="95" rx="5"/>
+            <path d="M43 0v19q0 7 6 7h21" fill="#efe9de"/>
+            <path d="M15 29h15M15 41h40M15 53h40M15 65h30M15 77h40" fill="none" stroke="#c99378" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(86 22) rotate(5 67 52)" filter="url(#shade)">
+            <rect width="137" height="112" rx="5" fill="#fffefb"/>
+            <path fill="url(#sky)" d="M7 7h123v49H7z"/>
+            <circle cx="88" cy="34" r="15" fill="#fffae3"/>
+            <path d="M7 37 29 21l13 13 14-7 32 23 42-27v39H7" fill="#cb7961"/>
+            <path d="m7 30 32 12 11-2 31 15 28-17 21-6v32H7" fill="#748e86"/>
+            <path d="m7 40 11-2 31 12 16 3 6 4 59-6v11H7" fill="#416d6a"/>
+            <path fill="url(#lake)" d="M7 57h123v36H7z"/>
+            <path d="M74 59h25M84 63h14M71 64h5M83 68h8M56 72h21M29 65h13M65 78h7" fill="none" stroke="#fdf3cf" stroke-width="1.8" stroke-linecap="round"/>
+            <g fill="#21484a">
+              <path d="M7 61q33 18 44 17L77 93H7ZM130 43l-12 8-22 8h34Zm0 33L96 93h34Z"/>
+              <use href="#tree" transform="translate(18 37) scale(1.6)"/><use href="#tree" transform="translate(36 54) scale(1.1)"/>
+              <use href="#tree" transform="translate(48 65) scale(.7)"/><use href="#tree" transform="translate(118 35) scale(.8)"/>
+              <use href="#tree" transform="translate(110 43) scale(.6)"/><use href="#tree" transform="translate(124 62) scale(.9)"/>
+            </g>
+            <path d="M56 102h25" stroke="#c3b6a7" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g stroke="#b94b31" stroke-width="2.2" stroke-linecap="round"><path d="m33 25 8 7m6-20 3 12m-29 17 13 3m225 70 9 6m-5-18 11 1m-22 20 5 9"/></g>
+        </svg>
+        <div class="imports">
+          <button id="pickZip" class="primary"><i data-icon="zip"></i><span data-i="zip"></span></button>
+          <div class="twins">
+            <button id="pickFolder"><i data-icon="folder"></i><span data-i="folder"></span></button>
+            <button id="paste"><i data-icon="list"></i><span data-i="paste"></span></button>
+          </div>
+          <p data-i="drop"></p>
+        </div>
+        <input type="file" hidden multiple id="zips" accept=".zip,application/zip">
+        <input type="file" hidden multiple id="dir" webkitdirectory>
+      </section>
+      <section class="queue">
+        <div class="flex"><h2 data-i="inputs"></h2><button class="subtle" id="reset"></button></div>
+        <ul id="sources"></ul>
+        <p id="tip"></p>
+      </section>
+      <p class="local"><i data-icon="shield"></i><span data-i="local"></span></p>
+    </aside>
+    <main>
+      <div class="flex top">
+        <button id="guide" class="subtle"><i data-icon="help"></i><span data-i="guide"></span></button>
+        <button id="download"><i data-icon="save"></i><span data-i="download"></span></button>
+      </div>
+      <h1 data-i="title"></h1>
+      <p class="intro" data-i="intro"></p>
+      <p id="message" role="status" hidden></p>
+      <div id="overview">
+        <div class="summary">
+          <strong id="ratio"></strong>
+          <span id="caption"></span>
+          <button class="subtle" id="across"></button>
+        </div>
+        <div id="meter" aria-hidden="true"></div>
+      </div>
+      <div class="toolbar">
+        <div id="filters" role="group"></div>
+        <label id="query"><i data-icon="search"></i><input type="search" id="find" spellcheck="false"></label>
+      </div>
+      <div id="status" aria-live="polite"></div>
+      <section id="results"></section>
+      <div id="pager" class="flex"></div>
+      <p id="ignored"></p>
+    </main>
+  </div>
+  <dialog id="modal">
+    <div class="flex"><h2 id="heading"></h2><button id="close" class="subtle"><i data-icon="close"></i></button></div>
+    <div id="help"></div>
+    <form id="list">
+      <p data-i="instructions"></p>
+      <textarea id="paths" rows="10" wrap="off" required spellcheck="false" placeholder="2025/DSC(1).jpg&#10;2025/DSC.jpg.supplemental-metadata(1).json"></textarea>
+      <button class="primary" data-i="add"></button>
+    </form>
+  </dialog>
+  <noscript>Please enable JavaScript to check filenames locally.</noscript>
+  <script type="module">/*CODE*/</script>
+</body>
+</html>

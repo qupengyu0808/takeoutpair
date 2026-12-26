@@ -1,0 +1,10 @@
+Takeout/Google Photos/Harbor/Pier(2).jpg
+Takeout/Google Photos/Harbor/Pier.jpg.supplemental-metadata(2).json
+Takeout/Google Photos/Harbor/PXL_20240817_202602411.mp4
+Takeout/Google Photos/Harbor/PXL_20240817_202602411.mp4.supplemental-metada.json
+Takeout/Google Photos/Harbor/metadata.json
+Takeout/Google Photos/Harbor/Sunset.HEIC
+Takeout/Google Photos/Autumn/Sunset.HEIC.json
+Takeout/Google Photos/Autumn/Lake.JPG
+Takeout/Google Photos/Autumn/Lake.JPG.json
+Takeout/Google Photos/Autumn/Lake.JPG.supplemental-metadata.json

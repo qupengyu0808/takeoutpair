@@ -1,0 +1,17 @@
+{
+  "name": "takeoutpair",
+  "version": "0.1.0",
+  "description": "Audit Google Photos Takeout media and JSON pairs across folders and ZIPs.",
+  "type": "module",
+  "bin": { "takeoutpair": "bin/takeoutpair.mjs" },
+  "exports": "./lib/pair.mjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "check": "node build.mjs --check && node --test"
+  },
+  "license": "MIT",
+  "author": "qupengyu0808",
+  "repository": "github:qupengyu0808/takeoutpair",
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+  <title>TakeoutPair</title>
+  <meta name="description" content="Check media and JSON sidecars across Google Photos Takeout ZIPs and folders locally, with no extraction or upload.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='3' width='20' height='23' rx='5' fill='%23c85437'/%3E%3Crect x='10' y='8' width='20' height='22' rx='5' stroke='white' stroke-width='2' fill='%23253439'/%3E%3Ccircle cx='20' cy='19' r='5' fill='white'/%3E%3C/svg%3E">
+  <style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root { --ink:#24363a; --muted:#636b6e; --line:#e7e5df; --accent:#b5482d; --paper:#f5f2ec }
+body { margin:0; color:var(--ink); background:#fffefa; font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums }
+button,input,textarea { color:inherit; font:inherit }
+button,.flex,.brand,.twins,.local,li,.summary,#filters,.toolbar,#query,summary,.pill,.token,i,.marker { display:flex; align-items:center }
+button { justify-content:center; gap:8px; border:1px solid #d8d7d0; background:#fffefa; min-height:38px; padding:7px 14px; border-radius:9px; font-size:14px; font-weight:550; cursor:pointer }
+button:hover:enabled { background:#f3efe7; border-color:#b9bbb3 }
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible { outline:3px solid #4399b2; outline-offset:2px }
+button:disabled { opacity:.5; cursor:default }
+.primary { width:100%; background:var(--accent); color:white; border-color:var(--accent); min-height:46px; font-size:15px; box-shadow:inset 0 1px #ffffff20,0 2px 4px #6c371416 }
+.primary:hover:enabled { background:#96391e; border-color:#96391e }
+.subtle,.light { background:transparent; border:0; padding:4px 7px; color:var(--muted); min-height:32px; font-size:13px }
+.subtle:hover:enabled,.light:hover:enabled,.subtle[aria-pressed=true] { color:var(--accent); background:#b5482d10 }
+.flex { justify-content:space-between; gap:12px }
+i { flex:none; justify-content:center }
+i svg { width:18px; height:18px; display:block }
+h1,h2,p,ul { margin:0 }
+#frame { display:grid; grid-template-columns:clamp(286px,24vw,348px) minmax(0,1fr); min-height:100vh }
+aside { background:var(--paper); padding:30px clamp(23px,2.2vw,36px); border-right:1px solid #e9e5dc; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow:auto; scrollbar-width:thin }
+.brand { gap:9px; font-size:23px; font-weight:700; letter-spacing:-1px; white-space:nowrap }
+.brand svg { flex:none }
+.light { margin-left:auto; font-size:13px; font-weight:500 }
+#importer { margin:32px -9px 23px; border:1.5px dashed #c9c5bb; border-radius:19px; padding:14px 19px 19px; text-align:center; background:#fdfbf68f }
+#importer.dropping { border-color:var(--accent); background:#ffe3d0 }
+.art { width:100%; max-height:164px; display:block; margin:0 auto 13px }
+.twins { gap:10px; margin-top:10px }
+.twins button { flex:1; padding-inline:4px; font-size:13px; gap:6px; white-space:nowrap }
+.twins i svg { width:16px }
+.imports p,#tip,.local { font-size:13px; color:var(--muted); line-height:1.6 }
+.imports p { margin-top:14px; font-size:12px }
+h2 { font-size:16px; font-weight:620 }
+ul { list-style:none; padding:0; margin:6px 0 }
+li { gap:11px; border-bottom:1px solid #e4e0d8; padding:11px 0; font-size:14px }
+li>i { background:#e8e3d9; padding:8px; border-radius:8px; color:#736655 }
+li>div { min-width:0 }
+li b,.file b,.file span { display:block; white-space:pre; overflow:hidden; text-overflow:ellipsis; font-weight:560 }
+li small { font-size:12px; color:var(--muted) }
+li .subtle { margin-left:auto }
+#tip { margin:14px 0 30px }
+.local { align-items:flex-start; gap:10px; margin-top:auto; padding-top:24px }
+.local i { margin-top:2px }
+main { width:100%; max-width:1240px; padding:32px clamp(26px,4.75vw,82px) 70px; margin:0 auto; min-width:0 }
+.top { justify-content:flex-end; gap:19px }
+#download { color:white; border-color:var(--ink); background:var(--ink) }
+#download:hover:enabled { background:#40565c }
+h1 { font-family:Georgia,"Times New Roman","Songti SC",serif; font-size:clamp(39px,3.5vw,54px); font-weight:500; line-height:1.14; letter-spacing:-.045em; margin-top:20px }
+:lang(zh-CN) h1 { font-size:clamp(32px,3vw,43px); font-family:inherit; font-weight:660; letter-spacing:-.045em }
+.intro { color:var(--muted); font-size:15px; margin-top:10px; line-height:1.65 }
+#message { margin-top:22px; padding:12px; color:#994429; border-radius:8px; background:#fcece3; overflow-wrap:anywhere }
+#overview { margin:32px 0 28px }
+.summary { gap:10px; font-size:14px; color:var(--muted); flex-wrap:wrap }
+#ratio { font-size:27px; font-weight:620; line-height:1.35; letter-spacing:-.03em; color:var(--ink) }
+#across { margin:0 -7px 0 auto; color:#247465 }
+#across[aria-pressed=true] { background:#e1f2eb }
+#across i svg { width:16px }
+#meter { display:flex; gap:3px; height:10px; margin-top:11px; background:#efede7; border-radius:4px; overflow:hidden }
+#meter div { background:var(--color); min-width:3px }
+.paired { --color:#33816f; --tint:#e4f2eb; --text:#196450 }
+.missing { --color:#db6841; --tint:#fbe9df; --text:#a34021 }
+.orphan { --color:#8e729f; --tint:#f2eaf5; --text:#765088 }
+.review { --color:#e8b455; --tint:#fff2d3; --text:#8b5a12 }
+.album { --color:#8494a0; --tint:#eaf0f3; --text:#526672 }
+.toolbar { gap:15px; justify-content:space-between; padding:9px 0 15px; flex-wrap:wrap; border-bottom:1px solid #dcdbd6 }
+#filters { gap:3px; flex-wrap:wrap; margin-left:-7px }
+#filters button { border:none; border-radius:7px; background:transparent; padding:6px 9px; gap:6px; white-space:nowrap; font-size:13px; color:#525c60; min-height:34px }
+#filters span { color:var(--text,#697174); font-size:12px; line-height:1.45; font-weight:600 }
+#filters button:hover { background:var(--tint,#efede7) }
+#filters [aria-pressed=true] { background:var(--tint,#e8e7de); color:var(--text,var(--ink)); font-weight:640 }
+#query { gap:7px; border:1px solid #d8dad4; padding:8px 10px; border-radius:9px; color:#7b807e; flex:1; min-width:158px; max-width:270px; background:#fff }
+#query:focus-within { border-color:var(--ink) }
+#query input { width:100%; font-size:13px; padding:0; border:0; color:var(--ink); outline:none; min-width:0 }
+#query i svg { width:16px; height:16px }
+#status { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+details { border-bottom:1px solid var(--line) }
+summary { cursor:pointer; list-style:none; padding:15px 2px; gap:14px }
+summary:hover { background:#f8f7f2 }
+summary::-webkit-details-marker { display:none }
+summary>i { color:#6e7778; margin-left:8px }
+details[open] summary>i { transform:rotate(180deg) }
+.token { width:38px; height:42px; flex:none; justify-content:center; border-radius:9px; background:#e8efed; color:#417166 }
+.token i svg { width:21px; height:21px }
+.token.film { background:#e9edf5; color:#5c7398 }
+.token.json { background:#f2eadd; color:#926233 }
+.file { min-width:0; flex:1 }
+.file b { font-size:15px; color:#263b40; font-weight:590 }
+.file span,.reason { font-size:13px; color:var(--muted); font-weight:400 }
+.file span { margin-top:2px }
+.reason { width:31%; padding-left:8px }
+.marker { display:inline-flex; vertical-align:middle; margin-left:8px; color:var(--color,#287561) }
+.marker i svg { width:15px;height:15px }
+.pill { background:var(--tint); color:var(--text); font-size:12px; font-weight:600; padding:5px 11px; border-radius:18px; gap:7px; min-width:114px; flex:none }
+.pill::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--color) }
+.detail { margin:0 0 18px 53px; border-radius:11px; background:#f7f5f0; padding:17px 22px; font-size:14px; overflow-wrap:anywhere }
+.detail strong { display:block; margin:13px 0 3px; font-size:13px }
+.proof small { font-size:12px; color:#6c716e }
+code { display:block; white-space:pre-wrap; padding:2px 0 4px; font:13px/1.6 "SFMono-Regular",Consolas,monospace; direction:ltr }
+.empty { text-align:center; padding:48px 0; color:var(--muted) }
+.empty button { margin:8px auto; color:var(--accent) }
+#pager,#ignored { margin-top:18px; color:var(--muted); font-size:13px }
+dialog { border:0; padding:22px 28px 26px; border-radius:16px; width:min(94%,530px); max-height:86vh; color:var(--ink); background:#fffdfa }
+dialog::backdrop { background:#162a3166 }
+dialog h2 { font-size:20px }
+dialog .flex { margin-bottom:12px }
+#help b { display:block; margin:16px 0 4px }
+dialog p { font-size:14px; color:#536166; line-height:1.6 }
+textarea { width:100%; margin:15px 0; font:14px/1.7 Consolas,monospace; padding:12px; border-radius:8px; border:1px solid #c6c9c3; resize:vertical }
+@media(max-width:1180px) {
+  main { padding-inline:3vw }
+  #filters button { padding-inline:7px }
+  #query { max-width:none }
+}
+@media(max-width:920px) {
+  #frame { display:block }
+  aside { position:static; height:auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:6vw; padding:17px 5%; border:0; border-bottom:1px solid var(--line) }
+  .brand,.local { grid-column:1/-1 }
+  #importer,.queue { margin:16px 0 0 }
+  .queue { align-self:center }
+  .art { max-height:112px }
+  .local { font-size:12px; padding:14px 0 0; margin:0 }
+  main { padding:22px 5% 38px }
+  .top { justify-content:space-between }
+  #guide { margin-left:-7px }
+  #overview { margin:19px 0 }
+}
+@media(max-width:650px) {
+  aside { display:block }
+  .brand { font-size:21px }
+  .brand svg { width:32px; height:32px }
+  #importer { display:flex; align-items:center; gap:3%; padding:12px 12px 8px; border-radius:14px }
+  .art { width:31%; margin:0 }
+  .imports { flex:1 }
+  .imports p { margin-top:7px; font-size:11px }
+  .primary { min-height:39px; font-size:14px }
+  .twins { gap:6px; margin-top:6px }
+  .twins button { font-size:12px; min-height:35px }
+  .queue { margin-top:10px }
+  .queue h2 { font-size:14px }
+  ul { margin:0; max-height:180px; overflow:auto }
+  li { padding:6px 0; font-size:13px }
+  li>i { padding:6px }
+  li>div { display:flex; gap:8px; align-items:center }
+  li b { flex:1; font-size:13px }
+  li small { white-space:nowrap; font-size:11px }
+  li .subtle { margin-right:0 }
+  #tip,.local { font-size:12px }
+  #tip { margin:8px 0 0 }
+  .local { padding-top:5px; gap:6px }
+  .local i svg { width:14px; height:14px }
+  #download { min-height:34px; padding:6px 12px; font-size:13px }
+  h1 { font-size:36px; margin-top:14px }
+  :lang(zh-CN) h1 { font-size:28px }
+  .intro { font-size:14px; margin-top:7px }
+  .summary { font-size:13px; gap:3px 7px }
+  #ratio { font-size:21px }
+  #across { min-height:26px; font-size:12px }
+  .toolbar { padding:0 0 10px; gap:9px }
+  #query { flex-basis:100%; order:-1 }
+  #query input { font-size:16px }
+  #filters { gap:3px; margin-left:0 }
+  #filters button { font-size:12px; padding-inline:7px }
+  summary { gap:9px; padding:12px 0 }
+  summary>i { margin-left:0 }
+  .reason { display:none }
+  .pill { font-size:11px; gap:4px; padding:5px 8px; min-width:0 }
+  .pill::before { width:6px; height:6px }
+  .file b { font-size:14px }
+  .file span { font-size:12px }
+  .token { width:31px; height:36px }
+  .token i svg { width:18px; height:18px }
+  .detail { margin-left:0; padding:14px; font-size:13px }
+}
+@media(max-width:375px) {
+  .twins i { display:none }
+  #importer { padding-inline:8px }
+  .art { width:27% }
+  .pill::before { display:none }
+}
+</style>
+</head>
+<body>
+  <div id="frame">
+    <aside>
+      <div class="brand">
+        <svg width="38" height="37" viewBox="0 0 38 37" aria-hidden="true">
+          <rect y="4" width="24" height="27" rx="5" transform="rotate(-12 10 19)" fill="#c95438"/>
+          <rect x="11" y="9" width="25" height="26" rx="6" fill="#263d42" stroke="#f4f1eb" stroke-width="2"/>
+          <circle cx="23.5" cy="22" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="30" cy="15" r="1.2" fill="#fff"/>
+        </svg>TakeoutPair
+        <button id="lang" class="light"></button>
+      </div>
+      <section id="importer">
+        <svg class="art" viewBox="0 0 300 154" aria-hidden="true">
+          <defs>
+            <filter id="shade" x="-25%" y="-25%" width="150%" height="160%">
+              <feDropShadow dx="1" dy="3" stdDeviation="3.5" flood-color="#4a3422" flood-opacity=".2"/>
+            </filter>
+            <linearGradient id="sky" x2=".15" y2="1">
+              <stop stop-color="#f9bb85"/><stop offset="1" stop-color="#fde8bd"/>
+            </linearGradient>
+            <linearGradient id="lake" x2="0" y2="1">
+              <stop stop-color="#f2ca93"/><stop offset=".65" stop-color="#91b2ab"/><stop offset="1" stop-color="#719f9d"/>
+            </linearGradient>
+            <path id="tree" d="M0 0l-4 9h2l-4 7h3l-5 8h7v3h2v-3h7l-5-8h3l-4-7h2Z"/>
+          </defs>
+          <g transform="translate(44 34) rotate(-13 58 50)" filter="url(#shade)">
+            <rect width="125" height="102" rx="5" fill="#fffdf7"/>
+            <path fill="#779b98" d="M7 7h111v77H7z"/>
+            <path fill="#e5ebdb" d="M7 32q11-13 21-5 6-8 16 0 10-2 14 5Zm32-13h33q-11-8-16-4-9-6-17 4"/>
+            <path fill="#dde4bf" d="M7 61 34 38l28 21 23-23 33 19v29H7"/>
+            <path fill="#3a6462" d="m7 56 30 11 27-12 54-8v37H7"/>
+          </g>
+          <g transform="translate(181 22) rotate(14 36 50)" filter="url(#shade)">
+            <rect fill="#fffcf6" width="70" height="95" rx="5"/>
+            <path d="M43 0v19q0 7 6 7h21" fill="#efe9de"/>
+            <path d="M15 29h15M15 41h40M15 53h40M15 65h30M15 77h40" fill="none" stroke="#c99378" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(86 22) rotate(5 67 52)" filter="url(#shade)">
+            <rect width="137" height="112" rx="5" fill="#fffefb"/>
+            <path fill="url(#sky)" d="M7 7h123v49H7z"/>
+            <circle cx="88" cy="34" r="15" fill="#fffae3"/>
+            <path d="M7 37 29 21l13 13 14-7 32 23 42-27v39H7" fill="#cb7961"/>
+            <path d="m7 30 32 12 11-2 31 15 28-17 21-6v32H7" fill="#748e86"/>
+            <path d="m7 40 11-2 31 12 16 3 6 4 59-6v11H7" fill="#416d6a"/>
+            <path fill="url(#lake)" d="M7 57h123v36H7z"/>
+            <path d="M74 59h25M84 63h14M71 64h5M83 68h8M56 72h21M29 65h13M65 78h7" fill="none" stroke="#fdf3cf" stroke-width="1.8" stroke-linecap="round"/>
+            <g fill="#21484a">
+              <path d="M7 61q33 18 44 17L77 93H7ZM130 43l-12 8-22 8h34Zm0 33L96 93h34Z"/>
+              <use href="#tree" transform="translate(18 37) scale(1.6)"/><use href="#tree" transform="translate(36 54) scale(1.1)"/>
+              <use href="#tree" transform="translate(48 65) scale(.7)"/><use href="#tree" transform="translate(118 35) scale(.8)"/>
+              <use href="#tree" transform="translate(110 43) scale(.6)"/><use href="#tree" transform="translate(124 62) scale(.9)"/>
+            </g>
+            <path d="M56 102h25" stroke="#c3b6a7" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g stroke="#b94b31" stroke-width="2.2" stroke-linecap="round"><path d="m33 25 8 7m6-20 3 12m-29 17 13 3m225 70 9 6m-5-18 11 1m-22 20 5 9"/></g>
+        </svg>
+        <div class="imports">
+          <button id="pickZip" class="primary"><i data-icon="zip"></i><span data-i="zip"></span></button>
+          <div class="twins">
+            <button id="pickFolder"><i data-icon="folder"></i><span data-i="folder"></span></button>
+            <button id="paste"><i data-icon="list"></i><span data-i="paste"></span></button>
+          </div>
+          <p data-i="drop"></p>
+        </div>
+        <input type="file" hidden multiple id="zips" accept=".zip,application/zip">
+        <input type="file" hidden multiple id="dir" webkitdirectory>
+      </section>
+      <section class="queue">
+        <div class="flex"><h2 data-i="inputs"></h2><button class="subtle" id="reset"></button></div>
+        <ul id="sources"></ul>
+        <p id="tip"></p>
+      </section>
+      <p class="local"><i data-icon="shield"></i><span data-i="local"></span></p>
+    </aside>
+    <main>
+      <div class="flex top">
+        <button id="guide" class="subtle"><i data-icon="help"></i><span data-i="guide"></span></button>
+        <button id="download"><i data-icon="save"></i><span data-i="download"></span></button>
+      </div>
+      <h1 data-i="title"></h1>
+      <p class="intro" data-i="intro"></p>
+      <p id="message" role="status" hidden></p>
+      <div id="overview">
+        <div class="summary">
+          <strong id="ratio"></strong>
+          <span id="caption"></span>
+          <button class="subtle" id="across"></button>
+        </div>
+        <div id="meter" aria-hidden="true"></div>
+      </div>
+      <div class="toolbar">
+        <div id="filters" role="group"></div>
+        <label id="query"><i data-icon="search"></i><input type="search" id="find" spellcheck="false"></label>
+      </div>
+      <div id="status" aria-live="polite"></div>
+      <section id="results"></section>
+      <div id="pager" class="flex"></div>
+      <p id="ignored"></p>
+    </main>
+  </div>
+  <dialog id="modal">
+    <div class="flex"><h2 id="heading"></h2><button id="close" class="subtle"><i data-icon="close"></i></button></div>
+    <div id="help"></div>
+    <form id="list">
+      <p data-i="instructions"></p>
+      <textarea id="paths" rows="10" wrap="off" required spellcheck="false" placeholder="2025/DSC(1).jpg&#10;2025/DSC.jpg.supplemental-metadata(1).json"></textarea>
+      <button class="primary" data-i="add"></button>
+    </form>
+  </dialog>
+  <noscript>Please enable JavaScript to check filenames locally.</noscript>
+  <script type="module">const mediaType = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|jxl|png|tiff?|webp|arw|cr[23]|nef|orf|raf|rw2|pef|srw|3gp[p2]?|avi|m2t[s]?|m4v|mkv|mov|mp[4g]|mpeg|mts|webm|wmv|mod|tod|asf|divx)$/i;
+const albumNames = /^(?:metadata|album|metadaten|métadonnées|metadatos|metadados|metadati|元数据|中繼資料|メタデータ|메타데이터)\.json$/iu;
+const supplemental = '.supplemental-metadata';
+const number = /\(\d+\)$/;
+const maxEntries = 300_000;
+
+function parseList(text) {
+  if (text.length > 32 * 1024 * 1024) throw new Error('Path list exceeds 32 Mi characters.');
+  const lines = text.replace(/^\ufeff/, '').split(/\r?\n/, maxEntries + 2);
+  if (lines.at(-1) === '') lines.pop();
+  if (lines.length > maxEntries) throw new Error('Path list exceeds 300,000 lines.');
+  return lines.filter(Boolean).map(path => path.replaceAll('\\', '/'));
+}
+
+function parts(path) {
+  const clean = path.replace(/^(?:\.\/)+/, '');
+  if (!clean || clean.startsWith('/') || /^[a-z]:[/\\]/i.test(clean) ||
+      clean.includes('\0') || clean.includes('//') || /(?:^|\/)\.{1,2}(?=\/|$)/.test(clean)) {
+    throw new Error('Expected a relative path without . or .. components.');
+  }
+  const cut = clean.lastIndexOf('/') + 1;
+  // Join shards at the Photos library, never by filename across unrelated albums.
+  const dir = clean.slice(0, cut).normalize('NFC')
+    .replace(/^(?:(?:[^/]+\/)?Takeout\/)?(?:Google Photos|Google 相册|Google 相簿|Google フォト|Google Fotos)\//, '');
+  return { dir, name: clean.slice(cut).normalize('NFC') };
+}
+
+// Return the expected media name. Preserve the exact duplicate index, including
+// leading zeros. Stripping it outright could pair a copy with the original.
+function decodeSidecar(name) {
+  let base = name.slice(0, -5);
+  let index = base.match(number)?.[0];
+  if (index) base = base.slice(0, -index.length);
+  const dot = base.lastIndexOf('.');
+  let rule = 'legacy';
+  if (dot > 0 && supplemental.startsWith(base.slice(dot).toLowerCase())) {
+    rule = base.length - dot === supplemental.length ? 'supplemental' : 'clipped';
+    base = base.slice(0, dot);
+    if (!index) {
+      index = base.match(number)?.[0];
+      if (index) base = base.slice(0, -index.length);
+    }
+  }
+  const ext = mediaType.exec(base);
+  if (ext) {
+    if (index) {
+      base = base.slice(0, ext.index) + index + ext[0];
+      rule = rule === 'clipped' ? 'shifted-clipped' : 'shifted';
+    }
+    return { name: base, rule };
+  }
+  // Some exports omit the media extension. A stem alone is insufficient
+  // evidence, especially for a Live Photo with both HEIC and MOV files.
+  if (rule !== 'legacy' && name.toLowerCase().includes('.supp')) {
+    return { name: base + (index || ''), rule: 'stem' };
+  }
+  // A 46-character name may have lost part of the extension. Keep the
+  // resulting candidates in review even when just one file fits.
+  if (!index && name.length <= 97 && Array.from(name.slice(0, -5)).length === 46) {
+    return { name: name.slice(0, -5), rule: 'prefix' };
+  }
+}
+
+function summarize(group) {
+  const { media, sidecars, rule } = group;
+  if (rule === 'album') return { status: 'album', reason: 'album', media, sidecars };
+  if (media.length > 1 || sidecars.length > 1) {
+    const reason = media.length > 1 && sidecars.length > 1 ? 'multiple'
+      : media.length > 1 ? 'multiple-media' : 'multiple-json';
+    return { status: 'review', reason, media, sidecars };
+  }
+  if (!media.length) return { status: 'orphan', reason: 'no-media', media, sidecars };
+  if (!sidecars.length) return { status: 'missing', reason: 'no-json', media, sidecars };
+  if (rule === 'prefix' || rule === 'stem') return { status: 'review', reason: rule, media, sidecars };
+  if (group.mediaName !== group.expected) return { status: 'review', reason: 'case', media, sidecars };
+  return { status: 'paired', reason: rule, media, sidecars };
+}
+
+/** Audit one export. Each source has a display name and an array of relative paths. */
+function audit(sources) {
+  if (!Array.isArray(sources)) throw new TypeError('Expected an array of sources.');
+  const summary = { media: 0, sidecars: 0, paired: 0, crossSource: 0, missing: 0,
+    orphan: 0, review: 0, album: 0, ignored: 0 };
+  const groups = new Map();
+  const prefixes = new Set();
+  const stems = new Map();
+  const albums = [];
+  const unrecognizedJson = [];
+  let count = 0;
+  let length = 0;
+  for (const [i, source] of sources.entries()) {
+    if (typeof source?.name !== 'string' || !Array.isArray(source.paths)) {
+      throw new TypeError('Each source needs a name and an array of paths.');
+    }
+    count += source.paths.length;
+    if (count > maxEntries) throw new Error('Combined input exceeds 300,000 entries.');
+    for (const path of source.paths) {
+      if (typeof path !== 'string') throw new Error('Expected a path string.');
+      length += path.length;
+      if (length > 32 * 1024 * 1024) throw new Error('Combined paths exceed 32 Mi characters.');
+      if (!path || path.endsWith('/')) continue;
+      if (path.length > 65_535) throw new Error('A single path exceeds 65,535 characters.');
+      let parsed;
+      try { parsed = parts(path); }
+      catch (error) { throw new Error(`Source ${i + 1}, ${JSON.stringify(path.slice(0, 120))}. ${error.message}`); }
+      const { dir, name } = parsed;
+      const item = { source: i + 1, path };
+      if (name.startsWith('._') || /(?:^|\/)__MACOSX\//.test(dir)) { summary.ignored++; continue; }
+      if (albumNames.test(name)) {
+        albums.push({ media: [], sidecars: [item], rule: 'album' });
+        continue;
+      }
+      const isMedia = mediaType.test(name);
+      const json = /\.json$/i.test(name) && decodeSidecar(name);
+      if (!isMedia && !json) {
+        if (/\.json$/i.test(name)) unrecognizedJson.push(item);
+        summary.ignored++;
+        continue;
+      }
+      const expected = isMedia ? name : json.name;
+      const lookup = dir + expected.toLowerCase();
+      const key = !isMedia && json.rule === 'stem' ? '\0' + lookup : lookup;
+      if (!groups.has(key)) groups.set(key, { dir, expected, media: [], sidecars: [] });
+      const g = groups.get(key);
+      if (isMedia) {
+        g.media.push(item);
+        g.mediaName = name;
+        summary.media++;
+      } else {
+        g.sidecars.push(item);
+        g.expected = expected;
+        g.rule = json.rule;
+        if (json.rule === 'stem') stems.set(lookup, g);
+        if (json.rule === 'prefix' ||
+            (json.rule === 'legacy' && expected.length <= 92 && Array.from(expected).length === 46)) {
+          prefixes.add(key);
+        }
+        summary.sidecars++;
+      }
+    }
+  }
+
+  // Group all competing candidates before assigning a match. A single file
+  // can bridge a shortened prefix, an extensionless stem and an exact pair.
+  if (prefixes.size || stems.size) {
+    function root(group) {
+      while (group.parent) {
+        group.parent = group.parent.parent || group.parent;
+        group = group.parent;
+      }
+      return group;
+    }
+    function link(group, candidate, rule) {
+      const from = root(group);
+      const to = root(candidate);
+      if (from !== to) from.parent = to;
+      to.rule = rule;
+    }
+    for (const [key, group] of groups) {
+      if (!group.media.length) continue;
+      if (stems.size) {
+        const stem = group.dir + group.mediaName.replace(mediaType, '').toLowerCase();
+        if (stems.has(stem)) link(group, stems.get(stem), 'stem');
+      }
+      if (!prefixes.size || group.mediaName.length <= 46) continue;
+      const prefix = group.dir + Array.from(group.mediaName.slice(0, 92)).slice(0, 46).join('').toLowerCase();
+      if (prefix !== key && prefixes.has(prefix)) link(group, groups.get(prefix), 'prefix');
+    }
+    for (const [key, group] of groups) {
+      if (!group.parent) continue;
+      const target = root(group);
+      for (const item of group.media) target.media.push(item);
+      for (const item of group.sidecars) target.sidecars.push(item);
+      groups.delete(key);
+    }
+  }
+
+  const rows = [];
+  for (const group of [...groups.values(), ...albums]) {
+    const row = summarize(group);
+    summary[row.status]++;
+    if (row.status === 'paired' && row.media[0].source !== row.sidecars[0].source) summary.crossSource++;
+    rows.push(row);
+  }
+  return {
+    sources: sources.map(({ name, paths }, i) => ({ id: i + 1, name, entries: paths.length })),
+    summary, rows, unrecognizedJson
+  };
+}
+
+// PKWARE APPNOTE §§4.3.12, 4.3.16 and 4.6.9. Read directory metadata only.
+const zipDirectoryLimit = 48 * 1024 * 1024;
+const zipUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+function zip64Number(view, offset) {
+  const value = Number(view.getBigUint64(offset, true));
+  if (!Number.isSafeInteger(value)) throw new Error('ZIP64 field exceeds safe numeric range.');
+  return value;
+}
+
+async function extendedDirectory(blob, tail, locator, base) {
+  if (tail.getUint32(locator + 4, true) !== 0 || tail.getUint32(locator + 16, true) !== 1) {
+    throw new Error('Multi-volume ZIP64 archives are unsupported.');
+  }
+  const position = zip64Number(tail, locator + 8);
+  if (position + 56 !== base + locator) throw new Error('Invalid or extended ZIP64 end record.');
+  const end = new DataView(await blob.slice(position, position + 56).arrayBuffer());
+  if (end.getUint32(0, true) !== 0x06064b50 || zip64Number(end, 4) !== 44) {
+    throw new Error('Invalid ZIP64 end record.');
+  }
+  const count = zip64Number(end, 32);
+  const size = zip64Number(end, 40);
+  const start = zip64Number(end, 48);
+  if (end.getUint32(16, true) || end.getUint32(20, true) || zip64Number(end, 24) !== count) {
+    throw new Error('Multi-volume ZIP64 archives are unsupported.');
+  }
+  if (start + size !== position || size < count * 46 || (!count && (start || size))) {
+    throw new Error('Invalid ZIP64 central directory offset or size.');
+  }
+  return { start, size, count };
+}
+
+function zipFooter(tail, base) {
+  let found;
+  let reason = 'Missing ZIP end record or truncated archive.';
+  for (let p = tail.byteLength - 22; p >= 0; p--) {
+    if (tail.getUint32(p, true) !== 0x06054b50) continue;
+    // Signature bytes can also appear in comments. Check both boundaries.
+    if (p + 22 + tail.getUint16(p + 20, true) !== tail.byteLength) continue;
+    const disk = tail.getUint16(p + 4, true);
+    const startDisk = tail.getUint16(p + 6, true);
+    const localCount = tail.getUint16(p + 8, true);
+    const count = tail.getUint16(p + 10, true);
+    const size = tail.getUint32(p + 12, true);
+    const start = tail.getUint32(p + 16, true);
+    const adjacent = start + size === base + p;
+    if (!adjacent && p >= 20 && tail.getUint32(p - 20, true) === 0x07064b50) {
+      if (found) throw new Error('Ambiguous ZIP end records.');
+      found = { locator: p - 20 };
+    } else if ([disk, startDisk].includes(0xffff) || size === 0xffffffff ||
+        start === 0xffffffff || (count === 0xffff && localCount !== count)) {
+      reason = 'Missing ZIP64 locator.';
+    } else if (disk || startDisk || localCount !== count) {
+      reason = 'Multi-volume ZIP archives are unsupported.';
+    } else if (!adjacent || size < count * 46 || (!count && (size || start))) {
+      reason = 'Invalid ZIP central directory offset, size or entry count.';
+    } else {
+      if (found) throw new Error('Ambiguous ZIP end records.');
+      found = { start, size, count };
+    }
+  }
+  if (!found) throw new Error(reason);
+  return found;
+}
+
+function zipNameCrc(bytes) {
+  let crc = -1;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) {
+      crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+  }
+  return ~crc >>> 0;
+}
+
+function zipName(view, p, nameSize, extraSize, index, directoryStart) {
+  if (!nameSize) throw new Error(`Missing ZIP filename at entry ${index}.`);
+  const raw = new Uint8Array(view.buffer, p + 46, nameSize);
+  const flagged = view.getUint16(p + 8, true) & 0x800;
+  let bytes = raw;
+  let crc;
+  let disk = view.getUint16(p + 34, true);
+  let compressed = view.getUint32(p + 20, true);
+  let local = view.getUint32(p + 42, true);
+  const largeFile = view.getUint32(p + 24, true) === 0xffffffff;
+  let extended = false;
+  let pos = p + 46 + nameSize;
+  const end = pos + extraSize;
+  while (pos < end) {
+    if (pos + 4 > end) throw new Error(`Truncated ZIP extra field at entry ${index}.`);
+    const kind = view.getUint16(pos, true);
+    const size = view.getUint16(pos + 2, true);
+    pos += 4;
+    if (pos + size > end) throw new Error(`Invalid ZIP extra field size at entry ${index}.`);
+    if (kind === 0x0001) {
+      if (extended) throw new Error('Duplicate ZIP64 extra field.');
+      extended = true;
+      // ZIP64 replaces only fields whose 32/16-bit version is at its limit.
+      let at = pos;
+      const next = width => {
+        if (at + width > pos + size) throw new Error('Truncated ZIP64 entry field.');
+        const value = width === 8 ? zip64Number(view, at) : view.getUint32(at, true);
+        at += width;
+        return value;
+      };
+      if (largeFile) next(8);
+      if (compressed === 0xffffffff) compressed = next(8);
+      if (local === 0xffffffff) local = next(8);
+      if (disk === 0xffff) disk = next(4);
+    }
+    // A renamed entry may retain a stale Info-ZIP Unicode Path field.
+    if (!flagged && kind === 0x7075 && size >= 5 && view.getUint8(pos) === 1) {
+      crc ??= zipNameCrc(raw);
+      if (view.getUint32(pos + 1, true) === crc) {
+        if (bytes !== raw) throw new Error(`Ambiguous Unicode paths at ZIP entry ${index}.`);
+        bytes = new Uint8Array(view.buffer, pos + 5, size - 5);
+      }
+    }
+    pos += size;
+  }
+  if (!extended && (largeFile || compressed === 0xffffffff || local === 0xffffffff || disk === 0xffff)) {
+    throw new Error('Missing ZIP64 entry field.');
+  }
+  if (disk) throw new Error(`Multi-volume ZIP entry ${index} is unsupported.`);
+  if (local + 30 + compressed > directoryStart) throw new Error(`Invalid ZIP data range at entry ${index}.`);
+  if (!bytes.length) throw new Error(`Missing ZIP filename at entry ${index}.`);
+  try {
+    // Some writers omit bit 11. Accept valid UTF-8, never guess a legacy code page.
+    return zipUtf8.decode(bytes);
+  } catch {
+    throw new Error(`Invalid UTF-8 filename at ZIP entry ${index}. Repack with UTF-8 names.`);
+  }
+}
+
+/** List paths from a single-volume ZIP Blob or File without extracting data. */
+async function zipPaths(blob) {
+  // A 22-byte end record can have a 65,535-byte comment and a ZIP64 locator.
+  const base = Math.max(0, blob.size - (20 + 22 + 0xffff));
+  const tail = new DataView(await blob.slice(base).arrayBuffer());
+  const footer = zipFooter(tail, base);
+  const { start, size, count } = footer.locator === undefined ? footer :
+    await extendedDirectory(blob, tail, footer.locator, base);
+  if (size > zipDirectoryLimit) throw new Error('ZIP central directory exceeds 48 MiB.');
+  if (count > 300_000) throw new Error('ZIP exceeds 300,000 entries.');
+  const view = new DataView(await blob.slice(start, start + size).arrayBuffer());
+  const paths = [];
+  let p = 0;
+  for (let index = 1; index <= count; index++) {
+    if (p + 46 > size || view.getUint32(p, true) !== 0x02014b50) {
+      throw new Error(`Invalid ZIP central directory header at entry ${index}.`);
+    }
+    const nameSize = view.getUint16(p + 28, true);
+    const extraSize = view.getUint16(p + 30, true);
+    const next = p + 46 + nameSize + extraSize + view.getUint16(p + 32, true);
+    if (next > size) throw new Error(`Truncated ZIP directory entry ${index}.`);
+    const name = zipName(view, p, nameSize, extraSize, index, start);
+    const attributes = view.getUint32(p + 38, true);
+    const unix = [3, 19].includes(view.getUint8(p + 5));
+    const directory = (attributes & 0x10) || (unix && (attributes >>> 28) === 4);
+    paths.push(directory && !name.endsWith('/') ? name + '/' : name);
+    p = next;
+  }
+  if (p !== size) throw new Error('Unexpected data after ZIP directory entries.');
+  return paths;
+}
+
+const $ = id => document.getElementById(id);
+const labels = {
+  en: {
+    lang:'中文', title:'Library check', intro:'Check Google Photos Takeout filenames for photos and videos missing their JSON metadata.',
+    zip:'Add ZIP files', folder:'Folder', paste:'Paste list', drop:'Or drop all ZIPs from one export here',
+    inputs:'Sources', local:'Names stay on this device. No uploads, extraction or file changes.',
+    guide:'How it works', download:'Export JSON', close:'Close', remove:'Remove', reset:'Clear all',
+    clearDemo:'Clear demo', demo:'Load demo', demoHint:'Sample export. Add your files to replace it.',
+    empty:'Add ZIPs, a folder or a path list to begin.', tip:'Add all parts of the same export before reviewing gaps.',
+    instructions:'One relative path per line. Include folders to keep albums separate.', add:'Check paths', list:'Path list',
+    all:'All', paired:'Paired', missing:'Missing JSON', orphan:'Orphan JSON', review:'Review', album:'Album',
+    cross:'Across sources', files:'entries', hide:'Hide', more:'Show more', search:'Search files or folders',
+    caption:'media files paired', both:'across sources',
+    noResults:'No files match this filter.', none:'No supported photos, videos or metadata found.',
+    error:'Could not add this batch. Current results are unchanged.', loading:'Reading filenames…',
+    ignored:'Unrecognized files skipped', bad:'Select one or more .zip files.', blank:'Enter one or more relative paths.',
+    next:'Next', prev:'Previous', media:'Media', sidecars:'JSON', show:'Show all paths', back:'Show all results',
+    reasons:{
+      legacy:'Direct .json', supplemental:'Full suffix', clipped:'Shortened suffix', shifted:'Number moved',
+      'shifted-clipped':'Number moved + short suffix', 'no-media':'No matching media', 'no-json':'No matching JSON',
+      'multiple-media':'Competing media', 'multiple-json':'Competing JSON files', multiple:'Several candidates',
+      prefix:'46-character prefix only', stem:'No media extension', case:'Letter case differs', album:'Album metadata'
+    },
+    hints:{
+      paired:'One media filename and one JSON name agree in the same folder. This checks names only.',
+      missing:'Check the remaining ZIPs. An edited image or Live Photo video may have no separate sidecar.',
+      orphan:'Look in other parts of this export for the missing media file.',
+      review:'Compare the candidates manually, including the JSON title. No pair was assigned.',
+      album:'This name suggests album metadata. It does not count against media coverage.'
+    },
+    help:[
+      ['Add one complete export','Select all its ZIPs together or add them in batches. Each addition rechecks earlier sources. Include a folder or a path list only if it belongs to the same export. Repeated paths count as separate files.'],
+      ['Read the evidence','Expand any row for original paths and source numbers. The meter counts paired media, missing JSON and media under review. Orphans and album records do not increase the media count. Export JSON saves the complete report, including paths hidden by filters.'],
+      ['Recognize naming changes','The checker matches a media extension plus .json or a full or shortened .supplemental-metadata suffix. For example, beach.jpg.suppl(2).json can match beach(2).jpg. Different albums stay separate.'],
+      ['Know the limits','Only names are compared. Dates, EXIF and JSON contents are never inspected. Use single-volume UTF-8 ZIP or standard ZIP64. Folders keep their selected root name. The queue accepts 300,000 entries and 32 Mi characters in total.']
+    ]
+  },
+  zh: {
+    lang:'English', title:'相册配对检查', intro:'根据 Google 相册导出的文件名，找出缺少 JSON 元数据的照片和视频。',
+    zip:'添加 ZIP 压缩包', folder:'选文件夹', paste:'粘贴清单', drop:'也可将同一次导出的多个 ZIP 拖到这里',
+    inputs:'数据来源', local:'仅在本机核对路径，无需上传、解压或修改照片。',
+    guide:'使用说明', download:'导出 JSON', close:'关闭', remove:'移除', reset:'清空',
+    clearDemo:'清空示例', demo:'载入示例', demoHint:'当前为示例，添加文件后自动替换。', empty:'添加 ZIP、文件夹或路径清单开始检查。', tip:'请添加同一次导出的全部分包，再检查缺失项。',
+    instructions:'每行填写一条相对路径。请保留目录名，以区分不同相册。', add:'检查路径', list:'路径清单',
+    all:'全部', paired:'已配对', missing:'缺少 JSON', orphan:'孤立 JSON', review:'待复核', album:'相册',
+    cross:'跨来源', files:'项', hide:'收起', more:'显示更多', search:'搜索文件或目录',
+    caption:'个媒体文件已配对', both:'对分布在不同来源',
+    noResults:'没有符合筛选条件的文件。', none:'未找到支持的照片、视频或元数据。', error:'本次添加失败，原有结果不变。',
+    ignored:'个未识别文件已跳过', loading:'正在读取文件名…', bad:'请选择一个或多个 .zip 文件。', blank:'请填写至少一条相对路径。',
+    next:'下一页', prev:'上一页', media:'媒体', sidecars:'JSON', show:'显示全部路径', back:'查看全部结果',
+    reasons:{
+      legacy:'直接附加 .json', supplemental:'完整后缀', clipped:'后缀已截短', shifted:'序号位置变化',
+      'shifted-clipped':'序号移位、后缀截短', 'no-media':'无对应媒体文件', 'no-json':'无对应 JSON 文件',
+      'multiple-media':'多个候选媒体', 'multiple-json':'多个候选 JSON', multiple:'多组候选文件',
+      prefix:'仅前 46 个字符相同', stem:'缺少媒体扩展名', case:'名称大小写不同', album:'相册元数据'
+    },
+    hints:{
+      paired:'此目录中只有一对路径符合命名规则。文件内容未经核验。',
+      missing:'请先补齐所有 ZIP。编辑后另存的图片或实况照片视频可能没有单独的 JSON。',
+      orphan:'请在同一批导出的其他压缩包中查找对应的照片或视频。',
+      review:'请手动核对候选文件和 JSON 的 title 字段。这里尚未建立配对。',
+      album:'名称符合相册级元数据规则，不纳入媒体文件配对率。'
+    },
+    help:[
+      ['先集齐一次导出的所有文件','可一次或分批添加多个 ZIP。每次添加都会重新核对所有来源。请勿混用不同批次的导出文件，重复添加同名文件会触发复核。'],
+      ['核对原始路径','展开结果，查看每个文件的来源编号和原始路径。进度条按媒体文件统计已配对、缺少 JSON 和待复核的数量。孤立 JSON 和相册信息不占媒体总数。导出 JSON 会保留全部结果，包括筛选掉的路径。'],
+      ['识别命名变化','支持直接追加 .json、完整或截短的 .supplemental-metadata 后缀和序号移位。例如，海边.jpg.suppl(2).json 可匹配海边(2).jpg。不同相册分开检查。'],
+      ['了解边界','仅核对文件名，不读取日期、EXIF 或 JSON 内容。支持使用 UTF-8 文件名的单卷标准 ZIP、常规 ZIP64。选择文件夹会保留根目录名称。所有来源合计最多 30 万条、32 Mi 字符。']
+    ]
+  }
+};
+const icons = {
+  zip:'M5 3h14v18H5z M11 3v2h2v3h-2v3h2v3h-2v3h2',folder:'M3 6V5h6l3 3h9v12H3z M3 11h18',
+  list:'M7 6h14M7 12h14M7 18h14M3 6h.2M3 12h.2M3 18h.2',
+  save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17h.1',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',close:'m6 6 12 12M6 18 18 6',
+  shield:'M4 5l8-3 8 3v6q0 7-8 11-8-4-8-11ZM8.5 11l2.5 3 5-5',
+  photo:'M3 4h18v16H3ZM3 16l5-5 5 5 3-3 5 5M17 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  film:'M3 4h18v16H3zM3 8h18M8 4v4m7-4v4m-5 4 4 2-4 2Z',
+  json:'M9 3q-3 0-3 3v3q0 3-3 3 3 0 3 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3',
+  arrow:'m6 9 6 6 6-6', link:'M10 14l4-4m-6 1-3 3a4 4 0 1 0 5 6l4-4m-4-8 4-4a4 4 0 1 1 6 5l-4 4'
+};
+function el(tag, text, css) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (css) node.className = css;
+  return node;
+}
+function icon(key, target = el('i')) {
+  target.setAttribute('aria-hidden', 'true');
+  target.innerHTML = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + icons[key] + '"/></svg>';
+  return target;
+}
+function button(label, callback, css) {
+  const node = el('button', label, css);
+  node.onclick = callback;
+  return node;
+}
+const format = n => n.toLocaleString();
+const show = value => value.replace(/[\p{Cc}\p{Bidi_Control}\u2028\u2029]/gu,
+  c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
+function example() {
+  const paths = [
+    ['Coastline/IMG_2083(1).HEIC','Coastline/IMG_2095.HEIC','Coastline/IMG_2095.HEIC.json',
+      'Coastline/IMG_2108.JPG','Coastline/IMG_2108.JPG.json','Photos from 2025/PXL_20250608_174526001.mp4',
+      'Photos from 2025/PXL_20250608_174526001.mp4.supplemental-metada.json',
+      'Photos from 2025/DSC_8642.jpg.json','Summer camp/DSC_1063.JPG','Summer camp/DSC_1063.JPG.json',
+      'Coastline/metadata.json','Photos from 2025/IMG_8247.JPG','Coastline/IMG_2119.HEIC'],
+    ['Coastline/IMG_2083.HEIC.supplemental-metadata(1).json','Coastline/IMG_2108.JPG.supplemental-metadata.json',
+      'Coastline/IMG_2119.HEIC.supplemental-metadata.json','Summer camp/DSC_1064.JPG','Summer camp/DSC_1064.JPG.json',
+      'Photos from 2025/IMG_8248.JPG','Photos from 2025/IMG_8248.JPG.supplemental-metadata.json',
+      'Photos from 2025/IMG_8249.JPG','Photos from 2025/IMG_8249.JPG.supplemental-metadata.json',
+      'Summer camp/DSC_1072.JPG','Summer camp/DSC_1072.JPG.json','Summer camp/metadata.json']
+  ];
+  return paths.map((files,i) => ({ kind:'zip', name:`takeout-00${i+1}.zip`, paths:files.map(n => 'Takeout/Google Photos/' + n) }));
+}
+
+let lang = navigator.language.startsWith('zh') ? 'zh' : 'en';
+let t, demo = true, busy = false, issue = '', filter = 'all', page = 0, seq = 0;
+let sources = example(), report = audit(sources), filtered = report.rows;
+const perPage = 40;
+const crossed = row => row.status === 'paired' && row.media[0].source !== row.sidecars[0].source;
+
+function translate() {
+  t = labels[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = 'TakeoutPair · ' + t.title;
+  document.querySelectorAll('[data-i]').forEach(node => node.textContent = t[node.dataset.i]);
+  $('lang').textContent = t.lang;
+  $('close').setAttribute('aria-label', t.close);
+  $('find').placeholder = t.search;
+  $('find').setAttribute('aria-label', t.search);
+  $('paths').setAttribute('aria-label', t.paste);
+  $('filters').setAttribute('aria-label', t.title);
+  render();
+}
+
+function rowView(row) {
+  const first = row.media[0] || row.sidecars[0];
+  const parts = first.path.split('/');
+  const name = parts.pop();
+  const item = el('details');
+  const head = el('summary');
+  const type = !row.media.length ? 'json' : /\.(mp4|mov|mkv|webm|m4v|avi|wmv)$/i.test(name) ? 'film' : 'photo';
+  const token = el('span', null, 'token ' + type);
+  token.append(icon(type));
+  const file = el('div', null, 'file');
+  file.append(el('b', show(name)), el('span', show(parts.at(-1) || sources[first.source-1].name)));
+  const reason = el('span', t.reasons[row.reason], 'reason');
+  if (crossed(row)) {
+    const marker = el('span', null, 'marker');
+    marker.title = t.cross;
+    marker.append(icon('link'));
+    reason.append(marker);
+  }
+  head.append(token, file, reason, el('span', t[row.status], 'pill ' + row.status), icon('arrow'));
+  const detail = el('div', null, 'detail');
+  function expand() {
+    detail.append(el('p', t.reasons[row.reason] + ' · ' + t.hints[row.status]));
+    for (const key of ['media','sidecars']) {
+      const values = row[key];
+      if (!values.length) continue;
+      detail.append(el('strong', t[key] + ' · ' + format(values.length)));
+      let count = 0;
+      function nextBatch() {
+        const end = Math.min(values.length, count + 20);
+        while (count < end) {
+          const { source, path } = values[count++];
+          const line = el('div', null, 'proof');
+          line.append(el('small', `#${source}  ${show(sources[source-1].name)}`), el('code', show(path)));
+          section.append(line);
+        }
+        if (count < values.length) {
+          const more = button(t.more, () => { more.remove(); nextBatch(); }, 'subtle');
+          section.append(more);
+        }
+      }
+      const section = el('div');
+      detail.append(section);
+      nextBatch();
+    }
+  }
+  item.ontoggle = () => { if (item.open && !detail.childElementCount) expand(); };
+  item.append(head, detail);
+  return item;
+}
+
+function updateRows() {
+  const target = $('results');
+  target.replaceChildren();
+  $('pager').replaceChildren();
+  const first = page * perPage;
+  const end = Math.min(first + perPage, filtered.length);
+  for (const row of filtered.slice(first, end)) target.append(rowView(row));
+  if (!filtered.length) {
+    const empty = el('div', null, 'empty');
+    empty.append(el('p', !sources.length ? t.empty : !report.rows.length ? t.none : t.noResults));
+    if (report.rows.length) empty.append(button(t.back, () => { $('find').value = ''; choose('all'); }, 'subtle'));
+    target.append(empty);
+  }
+  const range = filtered.length ? `${format(first + 1)}–${format(end)} / ${format(filtered.length)}` : '0';
+  $('status').textContent = range;
+  if (filtered.length <= perPage) return;
+  function go(step) {
+    page += step;
+    updateRows();
+    document.querySelector('.toolbar').scrollIntoView({ block:'start' });
+  }
+  const before = button(t.prev, () => go(-1));
+  const after = button(t.next, () => go(1));
+  before.disabled = !first;
+  after.disabled = end === filtered.length;
+  $('pager').append(before, el('span', range), after);
+}
+
+function applySearch() {
+  page = 0;
+  const query = $('find').value.normalize().toLowerCase();
+  const hit = item => item.path.normalize().toLowerCase().includes(query) ||
+    sources[item.source - 1].name.normalize().toLowerCase().includes(query);
+  filtered = (!query && filter === 'all') ? report.rows : report.rows.filter(row => {
+    if (filter === 'cross' ? !crossed(row) : filter !== 'all' && filter !== row.status) return false;
+    return !query || row.media.some(hit) || row.sidecars.some(hit);
+  });
+  updateRows();
+}
+function choose(next) {
+  filter = next;
+  for (const node of document.querySelectorAll('[data-filter]')) {
+    node.setAttribute('aria-pressed', String(node.dataset.filter === next));
+  }
+  applySearch();
+}
+
+function render() {
+  const s = report.summary;
+  $('reset').textContent = demo ? t.clearDemo : sources.length ? t.reset : t.demo;
+  $('tip').textContent = demo ? t.demoHint : t.tip;
+  $('sources').replaceChildren();
+  sources.forEach((source, i) => {
+    const li = el('li');
+    const text = el('div');
+    const name = el('b', show(source.name));
+    name.title = name.textContent;
+    text.append(name, el('small', `#${i+1} · ${format(source.paths.length)} ${t.files}`));
+    const remove = button(null, () => setSources(sources.filter((_,j) => j !== i), demo && sources.length > 1), 'subtle');
+    remove.append(icon('close'));
+    remove.setAttribute('aria-label', t.remove + ' ' + name.textContent);
+    li.append(icon(source.kind), text, remove);
+    $('sources').append(li);
+  });
+  $('message').hidden = !issue && !busy;
+  $('message').textContent = busy ? t.loading : issue ? t.error + ' ' + show(issue) : '';
+  $('overview').hidden = !sources.length;
+  $('ratio').textContent = format(s.paired) + ' / ' + format(s.media);
+  $('caption').textContent = t.caption;
+  $('across').hidden = !s.crossSource;
+  $('across').replaceChildren(icon('link'), el('span', format(s.crossSource) + ' ' + t.both));
+  $('across').dataset.filter = 'cross';
+  $('across').onclick = () => choose(filter === 'cross' ? 'all' : 'cross');
+  const meter = $('meter');
+  meter.replaceChildren();
+  for (const [key, count] of [['paired',s.paired],['missing',s.missing],['review',s.media-s.paired-s.missing]]) {
+    if (!count) continue;
+    const part = el('div', null, key);
+    part.style.flex = count;
+    part.title = t[key] + ' · ' + format(count);
+    meter.append(part);
+  }
+  $('filters').replaceChildren();
+  for (const key of ['all','paired','missing','orphan','review','album']) {
+    const btn = button(t[key], () => choose(key), key);
+    btn.dataset.filter = key;
+    btn.append(el('span', format(key === 'all' ? report.rows.length : s[key])));
+    $('filters').append(btn);
+  }
+  $('ignored').textContent = s.ignored ? (lang === 'zh' ? format(s.ignored) + ' ' + t.ignored : t.ignored + ' · ' + format(s.ignored)) : '';
+  for (const control of document.querySelectorAll('aside button')) control.disabled = busy;
+  $('download').disabled = busy || !sources.length;
+  choose(filter);
+}
+function setSources(next, isDemo = false) {
+  const result = audit(next);
+  sources = next;
+  report = result;
+  demo = isDemo;
+  $('find').value = '';
+  filter = 'all';
+  issue = '';
+  if (!busy) render();
+}
+
+// Apply a batch atomically. A corrupt archive must not produce an apparently
+// complete report for only the remaining parts.
+async function add(load) {
+  if (busy) return;
+  busy = true;
+  render();
+  try {
+    const next = demo ? [] : [...sources];
+    let room = maxEntries - next.reduce((sum, s) => sum + s.paths.length, 0);
+    let chars = 0;
+    for (const s of next) for (const path of s.paths) chars += path.length;
+    for await (const source of load()) {
+      room -= source.paths.length;
+      if (room < 0) throw new Error('Combined input exceeds 300,000 entries.');
+      for (const path of source.paths) chars += path.length;
+      if (chars > 32 * 1024 * 1024) throw new Error('Combined paths exceed 32 Mi characters.');
+      next.push(source);
+    }
+    setSources(next);
+    return true;
+  } catch (error) {
+    issue = error.message;
+    return false;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+function addZips(files) {
+  if (!files.length) return;
+  add(async function*() {
+    for (const file of files) {
+      if (!/\.zip$/i.test(file.name)) throw new Error(t.bad);
+      try { yield { name:file.name, kind:'zip', paths:await zipPaths(file) }; }
+      catch (error) { throw new Error(file.name + ' · ' + error.message); }
+    }
+  });
+}
+
+document.querySelectorAll('[data-icon]').forEach(n => icon(n.dataset.icon, n));
+$('lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; translate(); };
+$('reset').onclick = () => sources.length ? setSources([]) : setSources(example(), true);
+$('pickZip').onclick = () => $('zips').click();
+$('zips').onchange = e => { addZips([...e.target.files]); e.target.value = ''; };
+$('pickFolder').onclick = () => $('dir').click();
+$('dir').onchange = e => {
+  const paths = Array.from(e.target.files, file => file.webkitRelativePath);
+  e.target.value = '';
+  if (!paths.length) return;
+  add(function*() {
+    if (!paths[0]) throw new Error('This browser does not support folder selection.');
+    yield { name:paths[0].split('/')[0], kind:'folder', paths };
+  });
+};
+window.ondragover = e => {
+  if (!e.dataTransfer.types.includes('Files')) return;
+  e.preventDefault();
+  $('importer').classList.add('dropping');
+};
+window.ondragleave = () => $('importer').classList.remove('dropping');
+window.ondrop = e => {
+  if (!e.dataTransfer.types.includes('Files')) return;
+  e.preventDefault();
+  $('importer').classList.remove('dropping');
+  if (!busy && !$('modal').open) addZips([...e.dataTransfer.files]);
+};
+function openModal(list) {
+  $('heading').textContent = list ? t.paste : t.guide;
+  $('list').hidden = !list;
+  $('help').hidden = list;
+  $('help').replaceChildren();
+  if (!list) for (const [title, body] of t.help) $('help').append(el('b', title), el('p', body));
+  $('modal').showModal();
+  $('modal').scrollTop = 0;
+  if (list) $('paths').focus();
+}
+$('guide').onclick = () => openModal(false);
+$('paste').onclick = () => openModal(true);
+$('close').onclick = () => $('modal').close();
+$('list').onsubmit = async e => {
+  e.preventDefault();
+  $('modal').close();
+  const ok = await add(function*() {
+    const paths = parseList($('paths').value);
+    if (!paths.length) throw new Error(t.blank);
+    yield { kind:'list', name:t.list + ' ' + (++seq), paths };
+  });
+  if (ok) $('paths').value = '';
+};
+$('find').oninput = applySearch;
+$('download').onclick = () => {
+  const link = el('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(report) + '\n'], {type:'application/json'}));
+  link.download = demo ? 'takeoutpair-demo.json' : 'takeoutpair.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+translate();
+</script>
+</body>
+</html>
